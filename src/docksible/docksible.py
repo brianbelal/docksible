@@ -32,6 +32,8 @@ class Docksible:
             internal_http_port=None,
             phpmyadmin=False,
             extra_env_vars={},
+            client_max_body_size=DEFAULT_CLIENT_MAX_BODY_SIZE,
+            client_body_buffer_size=DEFAULT_CLIENT_BODY_BUFFER_SIZE,
         ):
 
         self.private_data_dir = private_data_dir
@@ -105,6 +107,8 @@ class Docksible:
         self.set_letsencrypt(letsencrypt)
         self.set_ssh_proxy(ssh_proxy)
         self.set_internal_http_port(internal_http_port)
+        self.set_client_max_body_size(client_max_body_size)
+        self.set_client_body_buffer_size(client_body_buffer_size)
 
 
     def set_action(self, action):
@@ -182,6 +186,20 @@ class Docksible:
 
         self.internal_http_port = internal_http_port
         self.nginx_conf_builder.internal_http_port = internal_http_port
+
+
+    def set_client_max_body_size(self, client_max_body_size):
+        if client_max_body_size is None:
+            client_max_body_size = DEFAULT_CLIENT_MAX_BODY_SIZE
+        self.client_max_body_size = client_max_body_size
+        self.nginx_conf_builder.set_client_max_body_size(client_max_body_size)
+
+
+    def set_client_body_buffer_size(self, client_body_buffer_size):
+        if client_body_buffer_size is None:
+            client_body_buffer_size = DEFAULT_CLIENT_BODY_BUFFER_SIZE
+        self.client_body_buffer_size = client_body_buffer_size
+        self.nginx_conf_builder.set_client_body_buffer_size(client_body_buffer_size)
 
 
     def _update_extravars(self):

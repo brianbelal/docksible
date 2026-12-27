@@ -7,7 +7,9 @@ from .docksible_file_builder import DocksibleFileBuilder
 class NginxConfBuilder(DocksibleFileBuilder):
 
     def __init__(self, private_data_dir, action, letsencrypt=False,
-                internal_http_port=None):
+                internal_http_port=None,
+                client_max_body_size=DEFAULT_CLIENT_MAX_BODY_SIZE,
+                client_body_buffer_size=DEFAULT_CLIENT_BODY_BUFFER_SIZE):
         self.private_data_dir = private_data_dir
 
         self.base_template = crossplane.parse(
@@ -16,6 +18,9 @@ class NginxConfBuilder(DocksibleFileBuilder):
         self._init_nginx_conf()
 
         self.internal_http_port = internal_http_port
+
+        self.set_client_max_body_size(client_max_body_size)
+        self.set_client_body_buffer_size(client_body_buffer_size)
 
         self.set_letsencrypt(letsencrypt)
         self.set_action(action)
@@ -94,6 +99,46 @@ class NginxConfBuilder(DocksibleFileBuilder):
         return super().set_letsencrypt(letsencrypt)
 
 
+    def set_client_max_body_size(self, client_max_body_size):
+        if client_max_body_size is None:
+            client_max_body_size = DEFAULT_CLIENT_MAX_BODY_SIZE
+        self.client_max_body_size = client_max_body_size
+
+
+    def set_client_body_buffer_size(self, client_body_buffer_size):
+        if client_body_buffer_size is None:
+            client_body_buffer_size = DEFAULT_CLIENT_BODY_BUFFER_SIZE
+        self.client_body_buffer_size = client_body_buffer_size
+
+
+    def _set_client_body_directives(self, server_block):
+        """Adds (or updates) the client body size directives in a server
+        block, so they are set for every action and for SSL enabled setups."""
+        for directive, value in (
+                ('client_max_body_size', self.client_max_body_size),
+                ('client_body_buffer_size', self.client_body_buffer_size)):
+            for conf_dict in server_block:
+                if conf_dict['directive'] == directive:
+                    conf_dict['args'] = [str(value)]
+                    break
+            else:
+                server_block.append({
+                    'directive': directive,
+                    'args': [str(value)],
+                })
+
+
+    def _get_https_server_block(self):
+        for conf_dict in self.nginx_ssl_conf:
+            if conf_dict['directive'] != 'server':
+                continue
+            for inner_dict in conf_dict.get('block', []):
+                if inner_dict['directive'] == 'listen' \
+                        and '443' in inner_dict.get('args', []):
+                    return conf_dict['block']
+        raise RuntimeError('Found no HTTPS server block in nginx_ssl_conf')
+
+
     def _set_root_location_block(self, root_location_block):
         found_it = False
         for conf_dict in self._server_block:
@@ -116,6 +161,8 @@ class NginxConfBuilder(DocksibleFileBuilder):
                 ],
             })
 
+        self._set_client_body_directives(self._server_block)
+
         with open(
             os.path.join(
                 self.private_data_dir,
@@ -129,6 +176,7 @@ class NginxConfBuilder(DocksibleFileBuilder):
             )
 
         if self.letsencrypt:
+            self._set_client_body_directives(self._get_https_server_block())
             with open(
                 os.path.join(
                     self.private_data_dir,
