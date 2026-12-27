@@ -82,6 +82,18 @@ def main():
         that the app expects are arbitrary.
         """
     )
+    parser.add_argument('--force-galaxy', action='store_true',
+        help="""
+        Reinstall the Ansible Galaxy collections that Docksible needs, even
+        if they are already installed. Use this to update outdated ones.
+        """
+    )
+    parser.add_argument('--force-galaxy-with-deps', action='store_true',
+        help="""
+        Same as --force-galaxy, but also reinstall the dependencies of
+        those collections.
+        """
+    )
     parser.add_argument('--private-data-dir', default=DEFAULT_PRIVATE_DATA_DIR)
     parser.add_argument('--version', '-V', action='version', version=__version__)
 
@@ -124,6 +136,8 @@ def main():
         phpmyadmin=args.phpmyadmin,
         manual_app_install=args.manual_app_install,
         extra_env_vars=args.extra_env_vars,
+        force_galaxy=args.force_galaxy,
+        force_galaxy_with_deps=args.force_galaxy_with_deps,
     )
 
     return docksible.run()
