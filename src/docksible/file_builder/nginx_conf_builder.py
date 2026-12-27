@@ -1,19 +1,25 @@
 import os
 import crossplane
 from docksible.constants import *
+from docksible.helpers import nginx_body_limit, nginx_body_buffer
 from .docksible_file_builder import DocksibleFileBuilder
 
 
 class NginxConfBuilder(DocksibleFileBuilder):
 
     def __init__(self, private_data_dir, action, letsencrypt=False,
-                internal_http_port=None):
+                internal_http_port=None,
+                client_max_body_size=DEFAULT_CLIENT_MAX_BODY_SIZE,
+                client_body_buffer_size=DEFAULT_CLIENT_BODY_BUFFER_SIZE):
         self.private_data_dir = private_data_dir
+        self.client_max_body_size = nginx_body_limit(client_max_body_size)
+        self.client_body_buffer_size = nginx_body_buffer(client_body_buffer_size)
 
         self.base_template = crossplane.parse(
                 os.path.join(TEMPLATES_DIR, 'base-nginx.conf.j2'))
 
         self._init_nginx_conf()
+        self._add_client_body_sizes(self.nginx_conf)
 
         self.internal_http_port = internal_http_port
 
@@ -25,6 +31,18 @@ class NginxConfBuilder(DocksibleFileBuilder):
         # TODO: Is there a better way?
         self.nginx_conf = self.base_template['config'][0]['parsed'][0]['block']
         self._server_block = self.nginx_conf[0]['block']
+
+
+    def _add_client_body_sizes(self, config):
+        # The SSL template has both a redirect server and an HTTPS server.
+        for server in config:
+            if server['directive'] == 'server':
+                server['block'].extend([
+                    {'directive': 'client_max_body_size',
+                     'args': [self.client_max_body_size]},
+                    {'directive': 'client_body_buffer_size',
+                     'args': [self.client_body_buffer_size]},
+                ])
 
 
     def set_action(self, action):
@@ -91,6 +109,7 @@ class NginxConfBuilder(DocksibleFileBuilder):
                     os.path.join(TEMPLATES_DIR, 'nginx-ssl.conf.j2'))
             self.nginx_ssl_conf = self.base_ssl_template[
                     'config'][0]['parsed'][0]['block']
+            self._add_client_body_sizes(self.nginx_ssl_conf)
         return super().set_letsencrypt(letsencrypt)
 
 

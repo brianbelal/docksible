@@ -44,6 +44,20 @@ These examples should be self explanatory:
 
 Run the `--help` flag for all supported options.
 
+### Nginx request body sizes
+
+By default, Docksible sets a `5m` request body limit and a `16k` request body
+buffer for both HTTP and HTTPS. This example raises the limit to `25m` and
+the buffer to `32k` for WordPress.
+
+```
+docksible user@example.com wordpress --client-max-body-size 25m --client-body-buffer-size 32k
+```
+
+Both options accept a byte count or a number with a `k`, `K`, `m` or `M` suffix.
+`--client-max-body-size` also accepts `g` or `G` for gigabytes and `0` to
+disable the size limit. The application may still enforce its own upload limit.
+
 ### Using the SSH proxy
 
 You can include a [simple SSH proxy](https://github.com/brianbelal/simple-ssh-proxy)

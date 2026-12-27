@@ -32,6 +32,8 @@ class Docksible:
             internal_http_port=None,
             phpmyadmin=False,
             extra_env_vars={},
+            client_max_body_size=DEFAULT_CLIENT_MAX_BODY_SIZE,
+            client_body_buffer_size=DEFAULT_CLIENT_BODY_BUFFER_SIZE,
         ):
 
         self.private_data_dir = private_data_dir
@@ -73,6 +75,8 @@ class Docksible:
         self.nginx_conf_builder = NginxConfBuilder(
             self.private_data_dir,
             action,
+            client_max_body_size=client_max_body_size,
+            client_body_buffer_size=client_body_buffer_size,
         )
         self.app_image = app_image
         self.app_version = app_version

@@ -3,6 +3,7 @@ from . import __version__
 from .constants import *
 from .arg_validator import ArgValidator
 from .docksible import Docksible
+from .helpers import nginx_body_limit, nginx_body_buffer
 
 
 def main():
@@ -58,6 +59,14 @@ def main():
     parser.add_argument('--wordpress-locale')
 
     parser.add_argument('--internal-http-port')
+    parser.add_argument('--client-max-body-size', type=nginx_body_limit,
+        default=DEFAULT_CLIENT_MAX_BODY_SIZE, metavar='SIZE',
+        help='Maximum Nginx request body size in bytes or with a k, m or g '
+             'suffix. Use 0 for no limit (default: %(default)s).')
+    parser.add_argument('--client-body-buffer-size', type=nginx_body_buffer,
+        default=DEFAULT_CLIENT_BODY_BUFFER_SIZE, metavar='SIZE',
+        help='Nginx request body buffer size in bytes or with a k or m '
+             'suffix (default: %(default)s).')
     parser.add_argument('--phpmyadmin', action='store_true',
         help="""
         Set this flag to include a phpmyadmin container in your app's
@@ -121,6 +130,8 @@ def main():
         app_image=args.app_image,
         app_name=args.app_name,
         internal_http_port=args.internal_http_port,
+        client_max_body_size=args.client_max_body_size,
+        client_body_buffer_size=args.client_body_buffer_size,
         phpmyadmin=args.phpmyadmin,
         manual_app_install=args.manual_app_install,
         extra_env_vars=args.extra_env_vars,
