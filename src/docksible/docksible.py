@@ -32,6 +32,8 @@ class Docksible:
             internal_http_port=None,
             phpmyadmin=False,
             extra_env_vars={},
+            force_galaxy=False,
+            force_galaxy_with_deps=False,
         ):
 
         self.private_data_dir = private_data_dir
@@ -97,6 +99,9 @@ class Docksible:
         self.app_name = app_name
         self.set_manual_app_install(manual_app_install)
         self.extra_env_vars = extra_env_vars
+
+        self.force_galaxy = force_galaxy
+        self.force_galaxy_with_deps = force_galaxy_with_deps
 
         self.sudo_password = sudo_password
         self.extravars = {}
@@ -253,12 +258,18 @@ class Docksible:
 
 
     def _install_galaxy_dependencies(self):
-        subprocess.run([
+        command = [
             'ansible-galaxy',
             'collection',
             'install',
             'community.docker',
-        ])
+        ]
+        if self.force_galaxy:
+            command.append('--force')
+        if self.force_galaxy_with_deps:
+            command.append('--force-with-deps')
+
+        subprocess.run(command)
 
 
     def run(self):

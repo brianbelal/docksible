@@ -44,6 +44,12 @@ These examples should be self explanatory:
 
 Run the `--help` flag for all supported options.
 
+### Updating Ansible Galaxy dependencies
+
+Docksible installs the Ansible Galaxy collections it needs, but leaves them alone
+if they are already installed. To update them, pass `--force-galaxy`, or
+`--force-galaxy-with-deps` to update their dependencies as well.
+
 ### Using the SSH proxy
 
 You can include a [simple SSH proxy](https://github.com/brianbelal/simple-ssh-proxy)
