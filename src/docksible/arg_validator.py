@@ -349,8 +349,27 @@ class ArgValidator():
         return 0
 
 
+    def validate_nginx_args(self):
+        size_pattern = r'\A[0-9]+[kKmMgG]?\Z'
+        for arg_name in ['client_max_body_size', 'client_body_buffer_size']:
+            value = getattr(self.raw_args, arg_name, None)
+            if value is None:
+                continue
+            if not match(size_pattern, str(value)):
+                print(
+                    "FATAL! Invalid value '{}' for '{}'. Please pass a size "
+                    "such as '16k', '5m', '1g', or a plain number of bytes.".format(
+                        value,
+                        self.var_name_to_cli_arg(arg_name),
+                    )
+                )
+                return 1
+        return 0
+
+
     def validate_args(self):
         validate_methods = [
+            'validate_nginx_args',
             'validate_ansible_runner_args',
             'validate_database_args',
             'validate_ssl_args',

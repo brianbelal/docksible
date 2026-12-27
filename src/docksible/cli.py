@@ -58,6 +58,23 @@ def main():
     parser.add_argument('--wordpress-locale')
 
     parser.add_argument('--internal-http-port')
+    parser.add_argument('--client-max-body-size',
+        default=DEFAULT_CLIENT_MAX_BODY_SIZE,
+        help="""
+        Value for Nginx's client_max_body_size directive, which sets the
+        maximum allowed size of the client request body, for example
+        '5m' or '512k'. Pass '0' to disable checking the request body size.
+        Defaults to '5m'.
+        """
+    )
+    parser.add_argument('--client-body-buffer-size',
+        default=DEFAULT_CLIENT_BODY_BUFFER_SIZE,
+        help="""
+        Value for Nginx's client_body_buffer_size directive, which sets the
+        buffer size for reading the client request body, for example
+        '16k' or '64k'. Defaults to '16k'.
+        """
+    )
     parser.add_argument('--phpmyadmin', action='store_true',
         help="""
         Set this flag to include a phpmyadmin container in your app's
@@ -124,6 +141,8 @@ def main():
         phpmyadmin=args.phpmyadmin,
         manual_app_install=args.manual_app_install,
         extra_env_vars=args.extra_env_vars,
+        client_max_body_size=args.client_max_body_size,
+        client_body_buffer_size=args.client_body_buffer_size,
     )
 
     return docksible.run()
