@@ -3,7 +3,7 @@
     src: nginx-ssl.conf.j2
     dest: "{{ ansible_env.HOME }}/docker-compose-volumes/nginx-data/nginx.conf"
     owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
+    group: "{{ ansible_user_gid | default(ansible_user) }}"
     mode: 0644
 
 - name: Wait 5 seconds.

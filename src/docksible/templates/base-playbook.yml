@@ -1,8 +1,14 @@
 - hosts: all
   become: true
-  gather_facts: true
+  # Gather facts as the connection user so ansible_env.HOME and ansible_user_gid
+  # reflect ansible_user rather than root when become is enabled.
+  gather_facts: false
 
   tasks:
+  - name: Gather facts as Ansible user
+    setup:
+    become: false
+
   - name: Install docker packages
     apt:
       name: "{{ item }}"
@@ -55,11 +61,23 @@
     file:
       path: "{{ ansible_env.HOME }}/docker-compose"
       state: directory
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user_gid | default(ansible_user) }}"
+      mode: '0755'
+
+  - name: Create Docker volumes directory
+    file:
+      path: "{{ ansible_env.HOME }}/docker-compose-volumes"
+      state: directory
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user_gid | default(ansible_user) }}"
       mode: '0755'
 
   - name: Create the directory tree for Docker volumes
     file:
       path: "{{ ansible_env.HOME }}/docker-compose-volumes/{{ item }}"
       state: directory
+      owner: "{{ ansible_user }}"
+      group: "{{ ansible_user_gid | default(ansible_user) }}"
       mode: '0755'
     loop: "{{ docker_compose_volume_dirs }}"
